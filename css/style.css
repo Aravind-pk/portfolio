@@ -10,7 +10,7 @@
   --stamp:#cf5b3e;
 }
 *{margin:0;padding:0;box-sizing:border-box}
-html{scroll-behavior:auto}
+html{scroll-behavior:auto;overflow-x:hidden}
 body{
   font-family:'Space Mono',monospace;
   color:var(--ink);
@@ -80,10 +80,6 @@ h1 .underline path{fill:none;stroke:var(--red);stroke-width:2.4;stroke-linecap:r
   font-size:1.05rem;letter-spacing:.3em;text-transform:uppercase;opacity:0;pointer-events:none;
   transition:opacity .4s;background:rgba(247,244,236,.6)}
 .station.locked .stamp{opacity:.85}
-.station .unlock-stamp{position:absolute;top:14%;right:6%;transform:rotate(8deg);
-  border:2.6px solid #4d8a5f;color:#4d8a5f;padding:7px 18px;font-weight:700;
-  font-size:.8rem;letter-spacing:.26em;text-transform:uppercase;opacity:0;transition:opacity .5s .3s}
-.station.cleared .unlock-stamp{opacity:.9}
 
 /* landing pads */
 .pad{position:absolute;left:50%;transform:translateX(-50%);bottom:6vh;width:130px;text-align:center;pointer-events:none}
@@ -238,11 +234,48 @@ footer{text-align:center;font-size:.64rem;letter-spacing:.14em;color:var(--ink-s
 @keyframes notefly{0%{opacity:0;transform:translateY(6px) rotate(-4deg)}20%{opacity:1}
   100%{opacity:0;transform:translateY(-34px) rotate(-7deg)}}
 
+/* ================= responsive / mobile ================= */
 @media (max-width:720px){
-  .about-grid{grid-template-columns:1fr}
-  .hud .title-block{font-size:.56rem}
-  .howto{font-size:.62rem;padding:10px 14px}
+  .world{padding:0 20px}
+  .station{padding:74px 0;min-height:88vh}
+  .about-grid{grid-template-columns:1fr;gap:28px}
+  .about-text p,.bp p{max-width:none}
+
+  /* HUD : tighten so the title block and counter stop colliding */
+  .hud{top:12px;padding:0 12px;gap:10px}
+  .hud .title-block{font-size:.54rem;padding:8px 10px}
+  .hud .title-block b{font-size:.66rem;letter-spacing:.1em}
+  .hud .right{gap:6px}
+  .hud .counter{font-size:.54rem;letter-spacing:.06em;padding:6px 9px}
+  .hud button{font-size:.56rem;padding:6px 9px}
+
+  /* instruction card : allow it to wrap instead of overflowing */
+  .howto{bottom:16px;font-size:.62rem;padding:10px 14px;gap:8px;
+    white-space:normal;text-align:left;max-width:calc(100vw - 28px)}
+  .howto svg{width:24px;flex:0 0 auto}
+
+  /* keep the "go to base" button on-screen, clear of the pad */
+  #gotobase{left:auto;right:20px}
+
+  .bp{padding:20px 18px}
+  .spec-box{padding:16px 18px}
+  footer{padding-bottom:150px}
 }
+
+@media (max-width:480px){
+  /* drop the fixed full-screen noise layer — costly to composite, barely visible here */
+  body::after{display:none}
+  h1{font-size:clamp(2rem,9vw,3rem)}
+  .station{padding:64px 0}
+  .subtitle{font-size:1.1rem}
+  .hud{flex-wrap:nowrap}
+  .hud .title-block{font-size:.5rem;padding:7px 9px}
+  .hud .counter{font-size:.5rem;letter-spacing:.03em;padding:5px 8px}
+  .hud button{font-size:.52rem;padding:5px 8px}
+  /* hero crosshair targets shrink so they don't crowd the text */
+  .target{width:38px}
+}
+
 @media (prefers-reduced-motion:reduce){
   #plane.idle{animation:none}
 }

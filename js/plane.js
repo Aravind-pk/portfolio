@@ -12,6 +12,26 @@ const flightsEl=document.getElementById('flights');
 const clearedEl=document.getElementById('cleared');
 const stations=[...document.querySelectorAll('.station')];
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* coarse pointer (touch) → trim per-frame particle FX */
+const lowFX=matchMedia('(pointer:coarse)').matches;
+
+/* cached geometry: measured on load / resize / font-load instead of every
+   frame, so the flight loop never forces a synchronous layout (reflow). */
+const GEO={trig:[],tops:[],ground:0,W:0};
+function measure(){
+  GEO.W=document.documentElement.clientWidth;
+  GEO.trig=stations.map(s=>{const r=s.getBoundingClientRect();return r.top+scrollY+r.height*0.42;});
+  GEO.tops=stations.map(s=>s.getBoundingClientRect().top+scrollY);
+  const g=document.getElementById('ground').getBoundingClientRect();
+  GEO.ground=g.top+scrollY;
+}
+let targetCache=[];
+function measureTargets(){
+  targetCache=[...document.querySelectorAll('.target')].map(t=>{
+    const r=t.getBoundingClientRect();
+    return{el:t,cx:r.left+scrollX+r.width/2,cy:r.top+scrollY+r.height/2};
+  });
+}
 
 const continueEl=document.getElementById('continue');
 const scoreEl=document.getElementById('score');
@@ -50,8 +70,10 @@ function parkAt(i){
 }
 
 /* ---- init ---- */
-window.addEventListener('load',()=>{parkAt(0);});
-window.addEventListener('resize',()=>{if(state==='idle')parkAt(curStation===0?0:curStation===4?4:0);});
+window.addEventListener('load',()=>{measure();measureTargets();parkAt(0);});
+/* web fonts can reflow text after load → re-measure once they're ready */
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{measure();measureTargets();});
+window.addEventListener('resize',()=>{measure();measureTargets();if(state==='idle')parkAt(curStation===0?0:curStation===4?4:0);});
 
 /* ---- aiming ---- */
 plane.addEventListener('pointerdown',e=>{
@@ -101,8 +123,11 @@ function drawAim(){
   let sx=aimStart.x,sy=aimStart.y;
   let pv=clampSpeed(dx*POWER,dy*POWER);
   let pvx=pv.x,pvy=pv.y;
-  for(let i=0;i<26;i++){
+  const steps=lowFX?18:26;
+  for(let i=0;i<steps;i++){
     sx+=pvx;sy+=pvy;pvy+=GRAV;pvx*=DRAG;
+    /* skip dots that fall outside the viewport so they can't widen the page */
+    if(sx-scrollX<4||sx-scrollX>GEO.W-4)continue;
     if(i%2===0){
       const d=document.createElement('div');
       d.className='aimdot'+(i>14?' faint':'');
@@ -151,7 +176,7 @@ function step(now){
   py+=(vy+ny*sway)*dt;
 
   /* soft wall + ceiling bounce */
-  const margin=40,W=document.documentElement.clientWidth;
+  const margin=40,W=GEO.W;
   if(px<margin){px=margin;vx=Math.abs(vx)*0.55;}
   if(px>W-margin){px=W-margin;vx=-Math.abs(vx)*0.55;}
   if(py<margin){py=margin;vy=Math.abs(vy)*0.55;}
@@ -159,11 +184,11 @@ function step(now){
   rot=Math.atan2(vy,vx)*180/Math.PI;
   setPlane(px,py,rot);
 
-  /* fx */
+  /* fx — sparser on touch devices to keep DOM churn / paint cost down */
   speedTimer+=dt;
-  if(speedTimer>3.6){speedTimer=0;spawnSpeed(px,py,rot);}
+  if(speedTimer>(lowFX?6.5:3.6)){speedTimer=0;spawnSpeed(px,py,rot);}
   loopTimer+=dt;
-  if(Math.abs(sway)>1.35&&loopTimer>28){loopTimer=0;spawnLoop(px,py);}
+  if(!lowFX&&Math.abs(sway)>1.35&&loopTimer>28){loopTimer=0;spawnLoop(px,py);}
 
   /* camera eases toward the plane — no sudden jump */
   const targetScroll=py-innerHeight*0.42;
@@ -176,16 +201,14 @@ function step(now){
   /* checkpoint: pause mid-path when reaching the next station */
   const next=Math.min(curStation+1,4);
   if(next<4){
-    if(py>=triggerY(next)&&vy>0){pauseAt(next);return;}
+    if(py>=GEO.trig[next]&&vy>0){pauseAt(next);return;}
   }else{
     /* final zone: reveal section as soon as the plane enters, fall to the ground */
-    const st4top=stations[4].getBoundingClientRect().top+scrollY;
-    if(py>=st4top)unlockStation(4);
-    const gy=groundY();
-    if(py>=gy-10&&vy>0){groundPlane(gy);return;}
+    if(py>=GEO.tops[4])unlockStation(4);
+    if(py>=GEO.ground-10&&vy>0){groundPlane(GEO.ground);return;}
   }
   /* safety net */
-  if(py>document.body.scrollHeight-30){groundPlane(groundY());return;}
+  if(py>document.body.scrollHeight-30){groundPlane(GEO.ground);return;}
   raf=requestAnimationFrame(step);
 }
 
@@ -287,25 +310,26 @@ function spawnZoneTargets(){
     t.style.transform=`rotate(${Math.random()*14-7}deg)`;
     zone.appendChild(t);
   }
+  measureTargets();   // cache the new targets' positions for the flight loop
 }
 spawnZoneTargets();
 
 function checkTargets(){
-  document.querySelectorAll('.target:not(.hit)').forEach(t=>{
-    const r=t.getBoundingClientRect();
-    const cx=r.left+scrollX+r.width/2, cy=r.top+scrollY+r.height/2;
-    if(Math.hypot(px-cx,py-cy)<36){
-      t.classList.add('hit');
+  /* iterate cached doc-space centers — no getBoundingClientRect per frame */
+  for(const o of targetCache){
+    if(o.el.classList.contains('hit'))continue;
+    if(Math.hypot(px-o.cx,py-o.cy)<36){
+      o.el.classList.add('hit');
       score+=10;scoreEl.textContent=score;
-      burstAt(cx,cy);
-      spawnPlus(cx,cy-34);
+      burstAt(o.cx,o.cy);
+      spawnPlus(o.cx,o.cy-34);
       /* respawn only once every target — hero and zone — is down */
       if(!document.querySelector('.target:not(.hit)')){
-        setTimeout(()=>spawnNote(cx-80,cy,MSG.allTargetsDown),200);
+        setTimeout(()=>spawnNote(o.cx-80,o.cy,MSG.allTargetsDown),200);
         setTimeout(spawnZoneTargets,3200);
       }
     }
-  });
+  }
 }
 function spawnPlus(x,y){
   const n=document.createElement('div');
