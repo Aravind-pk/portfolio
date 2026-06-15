@@ -1,0 +1,248 @@
+:root{
+  --paper:#f7f4ec;
+  --grid:#d8e2e8;
+  --grid-bold:#c3d3dc;
+  --ink:#2f3a45;
+  --ink-soft:#6b7682;
+  --blue:#3d6f94;
+  --red:#cf5b3e;
+  --gold:#d9a441;
+  --stamp:#cf5b3e;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:auto}
+body{
+  font-family:'Space Mono',monospace;
+  color:var(--ink);
+  background-color:var(--paper);
+  background-image:
+    linear-gradient(var(--grid-bold) 1px,transparent 1px),
+    linear-gradient(90deg,var(--grid-bold) 1px,transparent 1px),
+    linear-gradient(var(--grid) 1px,transparent 1px),
+    linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:120px 120px,120px 120px,24px 24px,24px 24px;
+  overflow-x:hidden;line-height:1.6;position:relative;
+}
+/* paper texture */
+body::after{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+.hand{font-family:'Architects Daughter',cursive}
+
+/* ================= HUD ================= */
+.hud{position:fixed;top:18px;left:0;right:0;z-index:50;display:flex;justify-content:space-between;
+  align-items:flex-start;padding:0 26px;pointer-events:none}
+.hud .title-block{border:1.6px solid var(--ink);background:var(--paper);padding:10px 16px;
+  font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;box-shadow:3px 3px 0 rgba(47,58,69,.18)}
+.hud .title-block b{display:block;font-size:.82rem;letter-spacing:.16em}
+.hud .right{display:flex;flex-direction:column;gap:8px;align-items:flex-end;pointer-events:auto}
+.hud .counter{border:1.6px solid var(--ink);background:var(--paper);padding:8px 14px;
+  font-size:.68rem;letter-spacing:.12em;box-shadow:3px 3px 0 rgba(47,58,69,.18)}
+.hud .counter b{color:var(--red)}
+.hud button{font-family:'Space Mono',monospace;font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;
+  border:1.4px dashed var(--ink-soft);background:transparent;color:var(--ink-soft);padding:7px 12px;
+  cursor:pointer;transition:.2s}
+.hud button:hover{border-color:var(--red);color:var(--red)}
+
+/* ================= instruction card ================= */
+.howto{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:50;
+  border:1.6px solid var(--ink);background:var(--paper);padding:12px 22px;
+  font-size:.76rem;letter-spacing:.06em;box-shadow:3px 3px 0 rgba(47,58,69,.18);
+  display:flex;align-items:center;gap:12px;transition:opacity .4s;white-space:nowrap}
+.howto.hide{opacity:0;pointer-events:none}
+.howto svg{width:30px;stroke:var(--red);fill:none;stroke-width:1.6;stroke-linecap:round}
+
+/* ================= world / sections ================= */
+.world{position:relative;z-index:2;max-width:980px;margin:0 auto;padding:0 30px}
+
+.station{min-height:92vh;display:flex;flex-direction:column;justify-content:center;position:relative;padding:90px 0}
+.fig{font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--blue);margin-bottom:14px;
+  display:flex;align-items:center;gap:10px}
+.fig::before{content:"";width:34px;height:1.4px;background:var(--blue)}
+.fig .no{border:1.4px solid var(--blue);padding:2px 8px}
+
+h1{font-size:clamp(2.6rem,6.6vw,4.6rem);font-weight:700;line-height:1.04;letter-spacing:-.02em;margin-bottom:8px}
+h1 .underline{position:relative;display:inline-block}
+h1 .underline svg{position:absolute;left:0;bottom:-10px;width:100%;height:14px;overflow:visible}
+h1 .underline path{fill:none;stroke:var(--red);stroke-width:2.4;stroke-linecap:round}
+.subtitle{font-family:'Architects Daughter',cursive;font-size:1.3rem;color:var(--ink-soft);margin:18px 0 8px}
+
+/* dimension line annotation */
+.dim{display:inline-flex;align-items:center;gap:8px;margin-top:26px;color:var(--ink-soft);font-size:.66rem;letter-spacing:.1em}
+.dim svg{width:150px;height:16px;overflow:visible}
+.dim line,.dim path{stroke:var(--ink-soft);stroke-width:1.1;fill:none}
+
+/* locked / unlocked content */
+.content{transition:opacity .7s ease,filter .7s ease,transform .7s ease}
+.station.locked .content{opacity:.16;filter:grayscale(.6);transform:none;pointer-events:none;user-select:none}
+.station .stamp{position:absolute;top:46%;left:50%;transform:translate(-50%,-50%) rotate(-9deg);
+  border:3px solid var(--stamp);color:var(--stamp);padding:10px 26px;font-weight:700;
+  font-size:1.05rem;letter-spacing:.3em;text-transform:uppercase;opacity:0;pointer-events:none;
+  transition:opacity .4s;background:rgba(247,244,236,.6)}
+.station.locked .stamp{opacity:.85}
+.station .unlock-stamp{position:absolute;top:14%;right:6%;transform:rotate(8deg);
+  border:2.6px solid #4d8a5f;color:#4d8a5f;padding:7px 18px;font-weight:700;
+  font-size:.8rem;letter-spacing:.26em;text-transform:uppercase;opacity:0;transition:opacity .5s .3s}
+.station.cleared .unlock-stamp{opacity:.9}
+
+/* landing pads */
+.pad{position:absolute;left:50%;transform:translateX(-50%);bottom:6vh;width:130px;text-align:center;pointer-events:none}
+.pad svg{width:100%;overflow:visible}
+.pad .pad-line{stroke:var(--ink-soft);stroke-width:1.3;fill:none;stroke-dasharray:5 5}
+.pad .label{font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-soft);margin-top:2px}
+
+/* ---------- about ---------- */
+.about-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:44px;align-items:start}
+.about-text p{font-size:1.02rem;color:var(--ink-soft);margin-bottom:16px;max-width:52ch}
+.about-text p b{color:var(--ink)}
+.about-text h1{font-size:clamp(1.9rem,4vw,2.8rem);margin-bottom:18px}
+.about-text .quote{color:var(--red);font-size:1.1rem}
+.spec-box{border:1.6px solid var(--ink);background:rgba(247,244,236,.85);padding:20px 22px;
+  box-shadow:4px 4px 0 rgba(47,58,69,.15);position:relative}
+.spec-box::before{content:"SPEC SHEET";position:absolute;top:-11px;left:14px;background:var(--paper);
+  padding:0 8px;font-size:.6rem;letter-spacing:.2em;color:var(--blue)}
+.spec-box table{width:100%;border-collapse:collapse;font-size:.78rem}
+.spec-box td{padding:7px 4px;border-bottom:1px dashed rgba(107,118,130,.4);vertical-align:top}
+.spec-box td:first-child{color:var(--ink-soft);width:46%;letter-spacing:.04em}
+.spec-box tr:last-child td{border-bottom:none}
+
+/* ---------- work ---------- */
+.blueprints{display:grid;gap:26px}
+.bp{border:1.6px solid var(--ink);background:rgba(247,244,236,.88);padding:24px 28px;position:relative;
+  box-shadow:4px 4px 0 rgba(47,58,69,.13);transition:transform .25s,box-shadow .25s}
+.bp:hover{transform:translate(-2px,-3px);box-shadow:7px 8px 0 rgba(61,111,148,.2)}
+.bp::before{content:attr(data-fig);position:absolute;top:-11px;left:14px;background:var(--paper);
+  padding:0 8px;font-size:.6rem;letter-spacing:.2em;color:var(--blue)}
+.bp .corner{position:absolute;width:10px;height:10px;border:1.4px solid var(--blue)}
+.bp .c1{top:5px;left:5px;border-right:none;border-bottom:none}
+.bp .c2{top:5px;right:5px;border-left:none;border-bottom:none}
+.bp .c3{bottom:5px;left:5px;border-right:none;border-top:none}
+.bp .c4{bottom:5px;right:5px;border-left:none;border-top:none}
+.bp .role{font-size:1.3rem;font-weight:700;letter-spacing:-.01em}
+.bp .org{font-family:'Architects Daughter',cursive;color:var(--red);font-size:1.05rem;margin:2px 0 12px}
+.bp p{color:var(--ink-soft);font-size:.92rem;max-width:60ch}
+.bp .hl{color:var(--ink);border-bottom:2px solid var(--gold)}
+
+/* ---------- skills ---------- */
+.toolbench{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px}
+.tool{border:1.6px dashed var(--ink-soft);padding:22px 24px;background:rgba(247,244,236,.7);transition:.25s}
+.tool:hover{border-style:solid;border-color:var(--blue);transform:translateY(-3px)}
+.tool h4{font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:var(--blue);margin-bottom:12px}
+.tool ul{list-style:none}
+.tool li{font-size:.9rem;color:var(--ink-soft);padding:4px 0 4px 18px;position:relative}
+.tool li::before{content:"▸";position:absolute;left:0;color:var(--red);font-size:.7rem;top:7px}
+
+/* ---------- contact ---------- */
+.contact-box{text-align:center}
+.contact-box h3{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;margin-bottom:14px}
+.contact-box .hand{font-size:1.3rem;color:var(--ink-soft);margin-bottom:30px}
+.contact-box a{display:inline-block;border:1.6px solid var(--ink);background:var(--paper);color:var(--ink);
+  text-decoration:none;padding:14px 28px;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;
+  box-shadow:3px 3px 0 rgba(47,58,69,.2);transition:.2s}
+.contact-box a:hover{transform:translate(-1px,-2px);box-shadow:5px 6px 0 rgba(207,91,62,.35);border-color:var(--red);color:var(--red)}
+footer{text-align:center;font-size:.64rem;letter-spacing:.14em;color:var(--ink-soft);padding:30px 0 130px;position:relative;z-index:2}
+
+/* ================= plane & fx ================= */
+#plane{position:absolute;z-index:40;width:74px;height:74px;margin-left:-37px;margin-top:-37px;
+  cursor:grab;touch-action:none;will-change:transform;filter:drop-shadow(2px 4px 3px rgba(47,58,69,.25))}
+#plane::before{content:"";position:absolute;inset:-22px;border-radius:50%}
+#plane.flying{cursor:default}
+#plane.paused{cursor:grab}
+#plane.grounded{cursor:pointer}
+#plane svg{width:100%;height:100%;overflow:visible}
+#plane .body{fill:#fdfcf8;stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}
+#plane .fold{stroke:var(--ink-soft);stroke-width:1;stroke-dasharray:3 3;fill:none}
+#plane .accentline{stroke:var(--red);stroke-width:1.4;fill:none}
+/* idle hover wobble */
+#plane.idle{animation:hover 2.6s ease-in-out infinite}
+@keyframes hover{0%,100%{margin-top:-37px}50%{margin-top:-45px}}
+
+/* aim dots */
+.aimdot{position:absolute;z-index:39;width:7px;height:7px;border-radius:50%;
+  background:var(--red);opacity:.7;margin:-3.5px;pointer-events:none}
+.aimdot.faint{opacity:.3;background:var(--ink-soft)}
+
+/* drag rubber band */
+#band{position:absolute;z-index:38;height:2px;background:repeating-linear-gradient(90deg,var(--ink-soft) 0 6px,transparent 6px 12px);
+  transform-origin:0 50%;pointer-events:none}
+
+/* action burst lines on launch */
+.burst{position:absolute;z-index:37;height:2.4px;background:var(--ink);transform-origin:0 50%;
+  pointer-events:none;animation:burst .5s ease-out forwards;border-radius:2px}
+@keyframes burst{0%{opacity:1;transform:rotate(var(--a)) translateX(8px) scaleX(.3)}
+  100%{opacity:0;transform:rotate(var(--a)) translateX(46px) scaleX(1.2)}}
+
+/* speed lines while flying */
+.speed{position:absolute;z-index:36;height:1.6px;border-radius:2px;
+  background:linear-gradient(90deg,rgba(47,58,69,0),rgba(47,58,69,.6) 40%,rgba(47,58,69,0));
+  pointer-events:none;animation:spd .55s ease-out forwards}
+@keyframes spd{0%{opacity:.9}100%{opacity:0;transform:translateX(-46px)}}
+
+/* swirl loop trail */
+.looptrail{position:absolute;z-index:36;pointer-events:none}
+.looptrail circle{fill:none;stroke:rgba(61,111,148,.5);stroke-width:1.4;stroke-dasharray:4 5;
+  animation:loopfade 1s ease-out forwards}
+@keyframes loopfade{to{opacity:0}}
+
+/* mid-air continue prompt : plain orange text, never blocks content */
+#continue{position:absolute;z-index:46;display:none;transform:translate(-50%,0);
+  pointer-events:none;user-select:none;font-family:'Architects Daughter',cursive;
+  font-size:1rem;color:var(--red);white-space:nowrap;
+  text-shadow:0 0 6px var(--paper),0 0 10px var(--paper);
+  animation:promptbob 1.4s ease-in-out infinite}
+@keyframes promptbob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-4px)}}
+
+/* ground line in the final station (engineering ground symbol) — full screen width */
+.ground{position:absolute;left:50%;transform:translateX(-50%);width:100vw;bottom:5vh;height:20px;pointer-events:none}
+.ground::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:var(--ink)}
+.ground::after{content:"";position:absolute;top:2px;left:0;right:0;bottom:0;
+  background:repeating-linear-gradient(125deg,transparent 0 9px,rgba(47,58,69,.55) 9px 10.4px)}
+
+/* launch point at the bottom : centered, lifted clear of the ground line */
+.pad.lp2{left:50%;transform:translateX(-50%);bottom:calc(5vh + 30px)}
+
+/* go to base button near launch point 02 */
+#gotobase{position:absolute;left:calc(50% + 95px);bottom:calc(5vh + 38px);z-index:5;
+  font-family:'Space Mono',monospace;font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;
+  border:1.4px dashed var(--ink-soft);background:rgba(247,244,236,.85);color:var(--ink-soft);
+  padding:6px 10px;cursor:pointer;transition:.2s}
+#gotobase:hover{border-color:var(--blue);color:var(--blue)}
+
+/* targets : smaller line-art bullseyes, positioned absolutely */
+#targetZone{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.target{position:absolute;width:44px;text-align:center;pointer-events:auto;
+  transition:transform .35s cubic-bezier(.5,-.4,.6,1),opacity .35s}
+.target.L{left:3%}
+.target.R{right:3%}
+.target svg{width:100%;overflow:visible}
+.target .ring-o{fill:rgba(247,244,236,.9);stroke:var(--ink);stroke-width:1.6}
+.target .ring-m{fill:none;stroke:var(--red);stroke-width:1.4}
+.target .ring-i{fill:var(--red);stroke:none}
+.target .cross{stroke:var(--ink-soft);stroke-width:1;stroke-dasharray:3 3}
+.target .tlabel{font-size:.5rem;letter-spacing:.12em;color:var(--ink-soft);margin-top:1px}
+.target.hit{transform:scale(.15) rotate(50deg)!important;opacity:0}
+
+/* floating score note */
+.note.plus{font-family:'Space Mono',monospace;font-weight:700;font-size:1.3rem;color:var(--gold)}
+
+/* big arrow pointing at the grounded plane */
+#planeArrow{position:absolute;z-index:46;display:none;transform:translate(-50%,0);pointer-events:none}
+#planeArrow svg{width:48px;overflow:visible;animation:arrowdown 1s ease-in-out infinite;
+  filter:drop-shadow(0 0 5px var(--paper))}
+#planeArrow path{fill:none;stroke:var(--red);stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round}
+@keyframes arrowdown{0%,100%{transform:translateY(0)}50%{transform:translateY(12px)}}
+
+/* crash / retry note */
+.note{position:absolute;z-index:45;font-family:'Architects Daughter',cursive;color:var(--red);
+  font-size:1rem;pointer-events:none;animation:notefly 1.3s ease-out forwards;white-space:nowrap}
+@keyframes notefly{0%{opacity:0;transform:translateY(6px) rotate(-4deg)}20%{opacity:1}
+  100%{opacity:0;transform:translateY(-34px) rotate(-7deg)}}
+
+@media (max-width:720px){
+  .about-grid{grid-template-columns:1fr}
+  .hud .title-block{font-size:.56rem}
+  .howto{font-size:.62rem;padding:10px 14px}
+}
+@media (prefers-reduced-motion:reduce){
+  #plane.idle{animation:none}
+}

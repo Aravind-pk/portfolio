@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- HUD -->
+<div class="hud">
+  <div class="title-block">
+    <b id="hudTitle"></b>
+    <span id="hudSub"></span>
+  </div>
+  <div class="right">
+    <div class="counter">FLIGHTS: <b id="flights">0</b> &nbsp;·&nbsp; CLEARED: <b id="cleared">0</b>/4 &nbsp;·&nbsp; SCORE: <b id="score">0</b></div>
+    <button id="skipBtn"></button>
+  </div>
+</div>
+
+<!-- instructions -->
+<div class="howto" id="howto">
+  <svg viewBox="0 0 34 22"><path d="M28 4 L6 11 L28 18 L23 11 Z M6 11 h-4"/></svg>
+  <span class="hand" id="howtoText"></span>
+</div>
+
+<div class="world">
+
+  <!-- ============ STATION 0 : HERO / LAUNCH ============ -->
+  <section class="station" id="st0">
+    <div class="content">
+      <div class="fig"><span class="no">FIG. 00</span> <span id="heroFig"></span></div>
+      <h1><span id="heroName"></span><br><span class="underline"><span id="heroRole"></span>
+        <svg viewBox="0 0 300 14" preserveAspectRatio="none"><path d="M2 8 Q70 14 150 7 T298 8"/></svg>
+      </span></h1>
+      <p class="subtitle hand" id="heroSubtitle"></p>
+      <div class="dim">
+        <svg viewBox="0 0 150 16">
+          <line x1="2" y1="8" x2="148" y2="8"/>
+          <path d="M2 8 l6 -4 M2 8 l6 4 M148 8 l-6 -4 M148 8 l-6 4"/>
+          <line x1="2" y1="2" x2="2" y2="14"/><line x1="148" y1="2" x2="148" y2="14"/>
+        </svg>
+        <span id="heroDim"></span>
+      </div>
+    </div>
+    <!-- hero targets on the right -->
+    <div class="target R" style="top:18%;right:5%"><svg viewBox="0 0 62 70"><circle class="ring-o" cx="31" cy="31" r="27"/><circle class="ring-m" cx="31" cy="31" r="17"/><circle class="ring-i" cx="31" cy="31" r="7"/><path class="cross" d="M31 0 V12 M31 50 V62 M0 31 H10 M52 31 H62"/></svg><div class="tlabel">TGT-H1</div></div>
+    <div class="target R" style="top:44%;right:2%"><svg viewBox="0 0 62 70"><circle class="ring-o" cx="31" cy="31" r="27"/><circle class="ring-m" cx="31" cy="31" r="17"/><circle class="ring-i" cx="31" cy="31" r="7"/><path class="cross" d="M31 0 V12 M31 50 V62 M0 31 H10 M52 31 H62"/></svg><div class="tlabel">TGT-H2</div></div>
+    <div class="target R" style="top:68%;right:7%"><svg viewBox="0 0 62 70"><circle class="ring-o" cx="31" cy="31" r="27"/><circle class="ring-m" cx="31" cy="31" r="17"/><circle class="ring-i" cx="31" cy="31" r="7"/><path class="cross" d="M31 0 V12 M31 50 V62 M0 31 H10 M52 31 H62"/></svg><div class="tlabel">TGT-H3</div></div>
+    <div class="pad" data-pad="0">
+      <svg viewBox="0 0 130 26">
+        <path class="pad-line" d="M8 18 H122"/>
+        <path class="pad-line" d="M20 24 H110" opacity=".5"/>
+      </svg>
+      <div class="label" id="padLabel1"></div>
+    </div>
+  </section>
+
+  <!-- ============ STATION 1 : ABOUT ============ -->
+  <section class="station locked" id="st1">
+    <div class="stamp">Awaiting Flight</div>
+    <div class="unlock-stamp">✓ Cleared</div>
+    <div class="content">
+      <div class="fig"><span class="no">FIG. 01</span> <span id="aboutFig"></span></div>
+      <div class="about-grid">
+        <div class="about-text">
+          <h1 id="aboutHeading"></h1>
+          <div id="aboutText"></div>
+        </div>
+        <div class="spec-box">
+          <table><tbody id="specRows"></tbody></table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ STATION 2 : WORK ============ -->
+  <section class="station locked" id="st2">
+    <div class="stamp">Awaiting Flight</div>
+    <div class="unlock-stamp">✓ Cleared</div>
+    <div class="content">
+      <div class="fig"><span class="no">FIG. 02</span> <span id="workFig"></span></div>
+      <div class="blueprints" id="blueprints"></div>
+    </div>
+  </section>
+
+  <!-- ============ STATION 3 : SKILLS ============ -->
+  <section class="station locked" id="st3">
+    <div class="stamp">Awaiting Flight</div>
+    <div class="unlock-stamp">✓ Cleared</div>
+    <div class="content">
+      <div class="fig"><span class="no">FIG. 03</span> <span id="skillsFig"></span></div>
+      <div class="toolbench" id="toolbench"></div>
+    </div>
+  </section>
+
+  <!-- ============ STATION 4 : CONTACT ============ -->
+  <section class="station locked" id="st4">
+    <div class="stamp">Awaiting Flight</div>
+    <div class="unlock-stamp">✓ Landed</div>
+    <div class="content contact-box">
+      <div class="fig" style="justify-content:center"><span class="no">FIG. 04</span> <span id="contactFig"></span></div>
+      <h3 id="contactHeading"></h3>
+      <p class="hand" id="contactSub"></p>
+      <a id="contactLink" href="#" target="_blank" rel="noopener"></a>
+      <!-- targets randomly positioned by JS -->
+      <div id="targetZone"></div>
+    </div>
+    <div class="ground" id="ground"></div>
+    <button id="gotobase"></button>
+    <div class="pad lp2" data-pad="4">
+      <svg viewBox="0 0 130 26">
+        <path class="pad-line" d="M8 18 H122"/><path class="pad-line" d="M20 24 H110" opacity=".5"/>
+      </svg>
+      <div class="label" id="padLabel2"></div>
+    </div>
+  </section>
+
+  <footer id="footerText"></footer>
+</div>
+
+<!-- the paper plane -->
+<div id="plane" class="idle">
+  <svg viewBox="0 0 74 74">
+    <g id="planeRot">
+      <!-- classic dart, nose pointing right -->
+      <path class="body" d="M8 22 L66 37 L8 52 L20 37 Z"/>
+      <path class="body" d="M8 22 L20 37 L8 52 L14 37 Z" fill="#e8e2d4"/>
+      <path class="fold" d="M20 37 L66 37"/>
+      <path class="accentline" d="M12 26 L56 36"/>
+    </g>
+  </svg>
+</div>
+<div id="band" style="display:none"></div>
+<div id="continue"></div>
+<div id="planeArrow"><svg viewBox="0 0 46 40"><path d="M23 2 V28 M9 17 Q22 32 23 32 Q24 32 37 17"/></svg></div>
+
+<script src="content.js"></script>
+<script src="js/render.js"></script>
+<script src="js/plane.js"></script>
+</body>
+</html>
