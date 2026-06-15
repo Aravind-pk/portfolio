@@ -145,6 +145,9 @@ function clearAim(){dots.forEach(d=>d.remove());dots=[];band.style.display='none
 
 /* ---- launch ---- */
 function launch(dx,dy,power){
+  /* refresh geometry once per throw — layout is static for the flight, so this
+     stays accurate (vh/address-bar/font shifts) without per-frame reflows */
+  measure();measureTargets();
   state='flying';
   plane.classList.add('flying');plane.classList.remove('idle','paused','grounded');
   hidePrompt();hideArrow();
